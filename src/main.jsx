@@ -335,7 +335,7 @@ function Checkout({ cart, total, back, close, complete }) {
       })}</ul>
       <label>Nombre y apellido<input name="name" autoComplete="name" required maxLength="90" pattern={'.*\\S.*'} /></label>
       <label>Correo electrónico<input name="email" type="email" autoComplete="email" placeholder="nombre@ejemplo.com" required pattern={'[^@\\s]+@[^@\\s]+\\.[^@\\s]+'} title="Ingresa un correo como nombre@ejemplo.com" /></label>
-      <label>Método de pago<select name="method"><option>Tarjeta terminada en 4242</option><option>Pago contra entrega</option></select></label>
+      <label>Método de pago<select name="method"><option>Tarjeta</option><option>Yape</option><option>Plin</option><option>Pago contra entrega</option></select></label>
       <div className="checkout-total"><span>Total</span><strong>{formatPrice(total)}</strong></div>
       <button type="submit" className="btn">Confirmar compra</button>
       <button type="button" className="clear-cart" onClick={back}>Volver al carrito</button>
