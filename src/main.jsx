@@ -304,8 +304,49 @@ function ProductDetail({ product, close, add }) {
   </Modal>
 }
 
+function Checkout({ cart, total, back, close, complete }) {
+  const [receipt, setReceipt] = useState(null)
+  function confirm(event) {
+    event.preventDefault()
+    const fields = new FormData(event.currentTarget)
+    setReceipt({ name: fields.get('name').trim(), email: fields.get('email').trim(), total, method: fields.get('method') })
+    complete()
+  }
+
+  return <Modal key={receipt ? 'receipt' : 'payment'} type="cart-drawer" titleId="checkout-title" close={close}>
+    <div className="cart-top">
+      <h2 id="checkout-title">{receipt ? 'Pedido confirmado' : 'Finalizar compra'}</h2>
+      <button className="close" type="button" aria-label="Cerrar" onClick={close}>×</button>
+    </div>
+    {receipt ? <div className="checkout-body">
+      <h3>¡Gracias, {receipt.name}!</h3>
+      <p>Tu pedido en Mundo Solar está confirmado.</p>
+      <dl className="checkout-summary">
+        <dt>Correo de contacto</dt><dd>{receipt.email}</dd>
+        <dt>Método de pago</dt><dd>{receipt.method}</dd>
+        <dt>Total del pedido</dt><dd>{formatPrice(receipt.total)}</dd>
+      </dl>
+      <button className="btn" type="button" onClick={close}>Seguir comprando</button>
+    </div> : <form className="checkout-body" onSubmit={confirm}>
+      <h3>Resumen del pedido</h3>
+      <ul className="checkout-items">{cart.map(({ id, size, quantity }) => {
+        const product = productsById.get(id)
+        return <li key={id + ':' + size}><span>{product.name} · {size} × {quantity}</span><strong>{formatPrice(product.price * quantity)}</strong></li>
+      })}</ul>
+      <label>Nombre y apellido<input name="name" autoComplete="name" required maxLength="90" pattern={'.*\\S.*'} /></label>
+      <label>Correo electrónico<input name="email" type="email" autoComplete="email" placeholder="nombre@ejemplo.com" required pattern={'[^@\\s]+@[^@\\s]+\\.[^@\\s]+'} title="Ingresa un correo como nombre@ejemplo.com" /></label>
+      <label>Método de pago<select name="method"><option>Tarjeta terminada en 4242</option><option>Pago contra entrega</option></select></label>
+      <div className="checkout-total"><span>Total</span><strong>{formatPrice(total)}</strong></div>
+      <button type="submit" className="btn">Confirmar compra</button>
+      <button type="button" className="clear-cart" onClick={back}>Volver al carrito</button>
+    </form>}
+  </Modal>
+}
+
 function Cart({ cart, change, clear, close }) {
+  const [checkout, setCheckout] = useState(false)
   const total = cart.reduce((sum, item) => sum + productsById.get(item.id).price * item.quantity, 0)
+  if (checkout) return <Checkout cart={cart} total={total} back={() => setCheckout(false)} close={close} complete={clear} />
   return <Modal type="cart-drawer" titleId="cart-title" close={close}>
     <div className="cart-top">
       <h2 id="cart-title">Mi carrito</h2>
@@ -335,7 +376,8 @@ function Cart({ cart, change, clear, close }) {
       </div>
       <div className="cart-totals">
         <p><span>Subtotal</span><strong>{formatPrice(total)}</strong></p>
-        <button type="button" className="btn" onClick={close}>Seguir comprando</button>
+        <button type="button" className="btn" onClick={() => setCheckout(true)}>Continuar al pago</button>
+        <button type="button" className="clear-cart" onClick={close}>Seguir comprando</button>
         <button type="button" className="clear-cart" onClick={clear}>Vaciar carrito</button>
       </div>
     </> : <div className="empty-cart">
